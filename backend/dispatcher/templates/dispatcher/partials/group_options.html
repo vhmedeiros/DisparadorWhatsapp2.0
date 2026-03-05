@@ -1,0 +1,6 @@
+<option value="">-- Escolha o grupo destino --</option>
+{% for jid, name in groups.items %}
+    <option value="{{ jid }}|{{ name }}">{{ name }}</option>
+{% empty %}
+    <option value="" disabled>Nenhum grupo encontrado nesta conta.</option>
+{% endfor %}

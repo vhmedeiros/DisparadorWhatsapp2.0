@@ -1,0 +1,149 @@
+{% extends 'core_project/base.html' %}
+
+{% block title %}Editar Disparo | SMR{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0"><i class="bi bi-pencil-square text-primary"></i> Editar Agendamento</h2>
+        <p class="text-muted mb-0">Atualize as regras do disparo para: <strong>{{ campanha.group_name }}</strong></p>
+    </div>
+    <a href="{% url 'lista_campanhas' %}" class="btn btn-outline-secondary shadow-sm">
+        <i class="bi bi-arrow-left me-1"></i> Cancelar
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <form method="POST" action="{% url 'editar_campanha' campanha.id %}" class="needs-validation">
+            {% csrf_token %}
+            
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                    <h5 class="fw-bold text-dark"><i class="bi bi-1-circle text-primary me-2"></i>Destino e Conta</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Conta de Disparo (Sessão)</label>
+                            <select name="session" class="form-select" required
+                                    hx-get="{% url 'load_groups' %}" 
+                                    hx-target="#group-select" 
+                                    hx-indicator="#loading-groups">
+                                {% for session in sessions %}
+                                    <option value="{{ session.session_id }}" {% if session.session_id == campanha.session.session_id %}selected{% endif %}>
+                                        {{ session.session_id }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                Grupo de Destino
+                                <span id="loading-groups" class="htmx-indicator spinner-border spinner-border-sm text-primary ms-2"></span>
+                            </label>
+                            <select id="group-select" name="group_jid" class="form-select" required>
+                                <option value="">-- Escolha o grupo destino --</option>
+                                {% for jid, name in grupos_sessao_atual.items %}
+                                    <option value="{{ jid }}|{{ name }}" {% if jid == campanha.group_jid %}selected{% endif %}>{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                    <h5 class="fw-bold text-dark"><i class="bi bi-2-circle text-primary me-2"></i>Fonte das Notícias</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">URL Base do Clipping (SMR)</label>
+                        <input type="url" name="dynamic_url" class="form-control" value="{{ campanha.dynamic_url }}" required
+                               hx-get="{% url 'preview_url' %}" 
+                               hx-trigger="load, change, keyup delay:1s" 
+                               hx-target="#url-preview-area"
+                               hx-indicator="#loading-preview">
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h6 class="fw-bold text-muted mb-3">
+                            Visualização da Mensagem 
+                            <span id="loading-preview" class="htmx-indicator spinner-border spinner-border-sm text-primary ms-2"></span>
+                        </h6>
+                        <div id="url-preview-area" class="border rounded-3 p-3 bg-light overflow-auto" style="min-height: 120px; max-height: 300px;">
+                            <div class="text-center text-muted py-4">Carregando prévia...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                    <h5 class="fw-bold text-dark"><i class="bi bi-3-circle text-primary me-2"></i>Regras de Envio</h5>
+                </div>
+                <div class="card-body p-4">
+                    
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Frequência</label>
+                            <select name="schedule_type" id="schedule_type" class="form-select" required onchange="toggleScheduleFields()">
+                                <option value="UNICO" {% if campanha.schedule_type == 'UNICO' %}selected{% endif %}>Disparo Único (Uma vez ao dia)</option>
+                                <option value="MULTIPLO" {% if campanha.schedule_type == 'MULTIPLO' %}selected{% endif %}>Disparo Múltiplo (Recorrente)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Histórico Base / Último Envio</label>
+                            <input type="datetime-local" name="last_sent" class="form-control" value="{{ campanha.last_sent|date:'Y-m-d\TH:i' }}">
+                        </div>
+                    </div>
+
+                    <div class="row g-4 bg-light p-3 rounded-3 border">
+                        <div class="col-md-4" id="div_unico">
+                            <label class="form-label fw-semibold text-primary">Horário Exato</label>
+                            <input type="time" name="single_time" class="form-control" value="{{ campanha.single_time|time:'H:i' }}">
+                        </div>
+
+                        <div class="col-md-6" id="div_multiplo_semana" style="display: none;">
+                            <label class="form-label fw-semibold text-primary">Segunda a Sexta-feira</label>
+                            <input type="text" name="weekday_times" class="form-control" value="{{ campanha.weekday_times|default_if_none:'' }}">
+                        </div>
+                        <div class="col-md-6" id="div_multiplo_fds" style="display: none;">
+                            <label class="form-label fw-semibold text-primary">Sábado e Domingo</label>
+                            <input type="text" name="weekend_times" class="form-control" value="{{ campanha.weekend_times|default_if_none:'' }}">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="d-grid gap-2 mb-5">
+                <button type="submit" class="btn btn-primary btn-lg shadow-sm fw-bold">
+                    <i class="bi bi-save me-2"></i>Salvar Alterações
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleScheduleFields() {
+        var type = document.getElementById('schedule_type').value;
+        if (type === 'UNICO') {
+            document.getElementById('div_unico').style.display = 'block';
+            document.getElementById('div_multiplo_semana').style.display = 'none';
+            document.getElementById('div_multiplo_fds').style.display = 'none';
+        } else {
+            document.getElementById('div_unico').style.display = 'none';
+            document.getElementById('div_multiplo_semana').style.display = 'block';
+            document.getElementById('div_multiplo_fds').style.display = 'block';
+        }
+    }
+    document.addEventListener("DOMContentLoaded", toggleScheduleFields);
+</script>
+{% endblock %}

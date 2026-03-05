@@ -1,0 +1,92 @@
+{% extends 'core_project/base.html' %}
+
+{% block title %}Dashboard | SMR Mensageria{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold mb-0">Visão Geral</h2>
+    <p class="text-muted">Resumo da operação do SMR Clipping.</p>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100 bg-success text-white">
+            <div class="card-body d-flex align-items-center">
+                <div class="fs-1 me-3"><i class="bi bi-whatsapp"></i></div>
+                <div>
+                    <h5 class="card-title mb-0">Contas Conectadas</h5>
+                    <h2 class="fw-bold mb-0">{{ sessoes_ativas }} <span class="fs-6 fw-normal text-white-50">/ {{ total_sessoes }} totais</span></h2>
+                </div>
+            </div>
+            <a href="{% url 'lista_sessoes' %}" class="stretched-link"></a>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100 bg-primary text-white">
+            <div class="card-body d-flex align-items-center">
+                <div class="fs-1 me-3"><i class="bi bi-send-check"></i></div>
+                <div>
+                    <h5 class="card-title mb-0">Disparos Ativos</h5>
+                    <h2 class="fw-bold mb-0">{{ campanhas_ativas }} <span class="fs-6 fw-normal text-white-50">/ {{ total_campanhas }} totais</span></h2>
+                </div>
+            </div>
+            <a href="{% url 'lista_campanhas' %}" class="stretched-link"></a>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100 border-start border-primary border-4">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="fw-bold text-dark mb-1">Precisa agendar um novo envio?</h5>
+                    <p class="text-muted mb-0 small">Crie uma nova regra de disparo para os grupos em segundos.</p>
+                </div>
+                <a href="{% url 'campaign_create' %}" class="btn btn-primary px-4 shadow-sm">
+                    <i class="bi bi-plus-lg me-2"></i>Novo Disparo
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white pt-3 pb-2 border-bottom-0">
+        <h5 class="fw-bold text-dark"><i class="bi bi-clock-history text-primary me-2"></i>Últimos Disparos Realizados</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-muted small">
+                <tr>
+                    <th>Data/Hora</th>
+                    <th>Grupo</th>
+                    <th>Conta</th>
+                    <th>Tipo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for disparo in ultimos_disparos %}
+                <tr>
+                    <td><span class="badge bg-light text-dark border"><i class="bi bi-check2-all text-success me-1"></i> {{ disparo.last_sent|date:"d/m/Y às H:i" }}</span></td>
+                    <td class="fw-medium">{{ disparo.group_name }}</td>
+                    <td class="text-muted"><i class="bi bi-whatsapp text-success small me-1"></i> {{ disparo.session.session_id }}</td>
+                    <td>
+                        {% if disparo.schedule_type == 'UNICO' %}
+                            <span class="badge bg-primary rounded-pill">Único</span>
+                        {% else %}
+                            <span class="badge bg-info text-dark rounded-pill">Múltiplo</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center py-4 text-muted">
+                        Nenhum disparo registrado ainda. O robô está aguardando.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

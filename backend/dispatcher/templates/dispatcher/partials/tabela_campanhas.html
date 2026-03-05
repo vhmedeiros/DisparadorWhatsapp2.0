@@ -1,0 +1,18 @@
+{% for campanha in page_obj %}
+    {% include 'dispatcher/partials/linha_campanha.html' with campanha=campanha %}
+{% empty %}
+    <tr>
+        <td colspan="6" class="text-center py-5 text-muted">
+            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+            Nenhum agendamento encontrado.
+        </td>
+    </tr>
+{% endfor %}
+
+{% if page_obj.has_other_pages %}
+<tr>
+    <td colspan="6" class="border-bottom-0">
+        {% include 'core_project/paginater.html' with hx_target="#tbody-campanhas" %}
+    </td>
+</tr>
+{% endif %}

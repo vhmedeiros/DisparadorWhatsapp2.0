@@ -1,0 +1,21 @@
+# Ambientes Virtuais
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Banco de Dados Local (Nunca envie dados reais para o GitHub)
+db.sqlite3
+*.sql
+docker/postgres_data/
+docker/redis_data/
+
+# Node.js
+node_modules/
+
+# Sessões do WhatsApp (Muito importante não vazar isso!)
+auth_info_*/
+/tmp/auth_info_*/
+
+# Variáveis de Ambiente (Senhas)
+.env

@@ -1,0 +1,65 @@
+<tr id="campanha-{{ campanha.id }}" class="{% if not campanha.is_active %}table-secondary text-muted{% endif %}">
+    <td>
+        {% if campanha.is_active %}
+            <span class="badge bg-success-subtle text-success border border-success border-opacity-25"><i class="bi bi-play-circle-fill"></i> Ativa</span>
+        {% else %}
+            <span class="badge bg-secondary-subtle text-secondary border border-secondary border-opacity-25"><i class="bi bi-pause-circle-fill"></i> Pausada</span>
+        {% endif %}
+    </td>
+    
+    <td class="fw-medium text-truncate" style="max-width: 200px;" title="{{ campanha.group_name }}">
+        {{ campanha.group_name }}
+    </td>
+    
+    <td>
+        <span class="badge bg-light text-dark border"><i class="bi bi-whatsapp text-success me-1"></i> {{ campanha.session.session_id }}</span>
+    </td>
+    
+    <td>
+        {% if campanha.schedule_type == 'UNICO' %}
+            <span class="badge bg-primary rounded-pill">Único</span>
+            <small class="ms-1 fw-bold">{{ campanha.single_time|time:"H:i" }}</small>
+        {% else %}
+            <span class="badge bg-info text-dark rounded-pill">Múltiplo</span>
+            <small class="ms-1 d-block" style="font-size: 0.75rem;">
+                Seg-Sex: {{ campanha.weekday_times|default:"-" }}<br>
+                Sáb-Dom: {{ campanha.weekend_times|default:"-" }}
+            </small>
+        {% endif %}
+    </td>
+    
+    <td>
+        {% if campanha.last_sent %}
+            <small><i class="bi bi-check2-all text-primary"></i> {{ campanha.last_sent|date:"d/m/Y H:i" }}</small>
+        {% else %}
+            <small class="text-muted fst-italic">Nunca disparou</small>
+        {% endif %}
+    </td>
+    
+    <td class="text-end">
+        <button class="btn btn-sm {% if campanha.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %} shadow-sm me-1"
+                title="{% if campanha.is_active %}Pausar Disparos{% else %}Retomar Disparos{% endif %}"
+                hx-post="{% url 'toggle_campanha_status' campanha.id %}"
+                hx-target="#campanha-{{ campanha.id }}"
+                hx-swap="outerHTML">
+            {% if campanha.is_active %}
+                <i class="bi bi-pause-fill"></i>
+            {% else %}
+                <i class="bi bi-play-fill"></i>
+            {% endif %}
+        </button>
+
+        <a href="{% url 'editar_campanha' campanha.id %}" class="btn btn-sm btn-outline-primary shadow-sm me-1" title="Editar Regra">
+            <i class="bi bi-pencil-square"></i>
+        </a>
+
+        <button class="btn btn-sm btn-outline-danger shadow-sm"
+                title="Apagar Definitivamente"
+                hx-delete="{% url 'apagar_campanha' campanha.id %}"
+                hx-confirm="Tem certeza que deseja APAGAR este agendamento para '{{ campanha.group_name }}'?"
+                hx-target="#campanha-{{ campanha.id }}"
+                hx-swap="delete">
+            <i class="bi bi-trash3"></i>
+        </button>
+    </td>
+</tr>

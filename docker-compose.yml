@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: clipping_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: adminpassword
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  mensageria:
+    build: ./mensageria
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./mensageria:/app # Mapeia a pasta local para dentro do container
+      - /app/node_modules
+      - auth_data:/app/auth_data_internal # Protege os logins do zap
+    command: npm start
+
+  backend:
+    build: ./backend
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis
+      - mensageria
+    environment:
+      - DATABASE_URL=postgres://admin:adminpassword@db:5432/clipping_db
+      - REDIS_URL=redis://redis:6379/0
+      
+  celery_worker:
+    build: ./backend
+    command: celery -A core_project worker -l info
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - redis
+      - db
+    environment:
+      - DATABASE_URL=postgres://admin:adminpassword@db:5432/clipping_db
+      - REDIS_URL=redis://redis:6379/0
+
+  celery_beat:
+    build: ./backend
+    command: celery -A core_project beat -l info
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - redis
+      - db
+    environment:
+      - DATABASE_URL=postgres://admin:adminpassword@db:5432/clipping_db
+      - REDIS_URL=redis://redis:6379/0
+
+volumes:
+  postgres_data:
+  auth_data:

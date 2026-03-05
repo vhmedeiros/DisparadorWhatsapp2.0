@@ -1,0 +1,49 @@
+1. O que eu havia sugerido antes (Infraestrutura Final)
+Estas são as etapas de infraestrutura que faremos depois que o seu painel visual estiver perfeito:
+
+Gunicorn (Servidor Web): Trocar o servidor de testes do Django por um servidor de 
+produção que aguenta múltiplos acessos.
+
+Flower (Painel Celery): Instalar uma tela para monitorarmos a saúde do robô (Worker e Beat).
+
+Backup Automático: Criar uma rotina para salvar o banco de dados (PostgreSQL) na madrugada.
+
+Deploy na Nuvem (VPS): Subir todo esse ecossistema (via Docker) para um servidor online (AWS, Hetzner, etc).
+
+2. O Seu Novo Plano para o Frontend (O Painel Administrativo)
+Você desenhou o escopo exato de um painel profissional. O que vamos construir:
+
+Estrutura Base (Templates):
+
+base.html (O esqueleto principal que carrega os scripts e o CSS).
+
+header.html (Menu superior ou lateral com navegação).
+
+footer.html (Rodapé padrão).
+
+Gerenciador de Contas (Sessões WhatsApp):
+
+Página para listar as contas conectadas.
+
+Funções: Conectar nova conta (exibir QR Code dinâmico), Desconectar/Apagar, Verificar Status em tempo real.
+
+Gerenciador de Disparos (Campanhas):
+
+Uma página de lista limpa, dividida em abas (Disparos Únicos vs. Disparos Múltiplos).
+
+Filtro inteligente para ver apenas as campanhas de uma Sessão específica.
+
+Ações Rápidas na própria tabela: Botão de Pausar/Despausar (Bloquear), Editar, e Apagar.
+
+Páginas de formulário (Create/Update) limpas e modernas para agendar novos disparos.
+
+3. Minhas Sugestões Adicionais (O "Toque de Mestre")
+Para deixar isso com cara de um sistema moderno e intuitivo de 2026, sugiro adicionarmos o seguinte:
+
+Framework Visual (Bootstrap 5 ou Tailwind): Para não reinventarmos a roda com CSS puro, sugiro usarmos o Bootstrap 5 com um tema gratuito de painel administrativo (como o Tabler ou AdminLTE). Isso vai nos dar botões bonitos, modais, tabelas bem formatadas e ícones maravilhosos (FontAwesome ou Tabler Icons) imediatamente.
+
+Ações sem Recarregar a Página (AJAX / HTMX): Quando você clicar em "Pausar" uma campanha, ou "Atualizar Status" do WhatsApp, a página não deve piscar/recarregar. O botão apenas gira e muda de cor. Isso dá uma sensação de sistema ultra-rápido.
+
+Dashboard Inicial (Home): Uma página inicial com "Cards" mostrando os números do seu sistema: Total de Contas Conectadas, Campanhas Ativas Hoje, Campanhas Pausadas.
+
+Toast Notifications: Aqueles avisos flutuantes bonitos no canto da tela (verde para sucesso, vermelho para erro) quando você salva ou apaga algo, no lugar de alertas feios de navegador.

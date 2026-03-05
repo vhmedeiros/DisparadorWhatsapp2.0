@@ -1,0 +1,16 @@
+{
+  "name": "mensageria-baileys",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "server_baileys_pro.mjs",
+  "scripts": {
+    "start": "node server_baileys_pro.mjs"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.0",
+    "async": "^3.2.5",
+    "body-parser": "^1.20.2",
+    "express": "^4.19.2",
+    "pino": "^8.20.0"
+  }
+}

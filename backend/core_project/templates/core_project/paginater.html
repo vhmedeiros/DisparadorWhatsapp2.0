@@ -1,0 +1,37 @@
+{% if page_obj.has_other_pages %}
+<nav aria-label="Paginação">
+    <ul class="pagination justify-content-center mb-0 mt-3">
+        
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link shadow-sm" href="#" 
+               hx-get="?page={{ page_obj.previous_page_number }}" 
+               hx-include="#filtroForm"
+               hx-target="{{ hx_target|default:'#tbody-campanhas' }}" 
+               hx-swap="innerHTML">
+                <i class="bi bi-chevron-left"></i> Anterior
+            </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link shadow-sm"><i class="bi bi-chevron-left"></i> Anterior</span></li>
+        {% endif %}
+
+        <li class="page-item active" aria-current="page"><span class="page-link shadow-sm">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link shadow-sm" href="#" 
+               hx-get="?page={{ page_obj.next_page_number }}" 
+               hx-include="#filtroForm"
+               hx-target="{{ hx_target|default:'#tbody-campanhas' }}" 
+               hx-swap="innerHTML">
+                Próxima <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link shadow-sm">Próxima <i class="bi bi-chevron-right"></i></span></li>
+        {% endif %}
+        
+    </ul>
+</nav>
+{% endif %}

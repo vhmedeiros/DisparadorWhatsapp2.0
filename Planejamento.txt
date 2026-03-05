@@ -1,0 +1,133 @@
+1. Visão Arquitetural (O Ecossistema)
+Para que o sistema seja resiliente, assíncrono e escalável, dividiremos as responsabilidades. 
+Nenhuma peça do sistema deve ficar bloqueada esperando outra terminar de trabalhar.
+
+O Front-End (O Maestro Invisível): Usaremos os templates do Django (HTML) combinados com Bootstrap para o visual 
+e HTMX para a reatividade. O HTMX permitirá que sua página se comporte como uma Single Page Application (SPA) 
+— atualizando selects de grupos dinamicamente ou renderizando o preview do clipping — 
+sem que você precise escrever uma única linha de JavaScript.
+
+Django (O Cérebro): Será nossa aplicação principal (backend). Ele fará a gestão do banco de dados 
+(CRUD de agendamentos), autenticação, e servirá a interface. Ele não envia a mensagem de WhatsApp diretamente; 
+ele apenas "dá a ordem".
+
+PostgreSQL (A Memória Estável): Banco de dados relacional. Armazenará a configuração das contas, 
+os logs amigáveis para o cliente, e as regras complexas de agendamento de horários.
+
+Redis (O Mensageiro): Trabalhará como um Message Broker (corretor de mensagens) e sistema de cache ultrarrápido 
+na memória RAM. Ele é a ponte entre o Django e o Celery.
+
+Celery & Celery Beat (Os Operários e o Relógio):
+
+Celery Beat: É o nosso "cron job" com esteroides. Ele vai rodar a cada minuto, olhar para o PostgreSQL 
+e perguntar: "Há algum agendamento do tipo Múltiplo ou Único para bater agora?". 
+Se sim, ele calcula a injeção da regra de tempo na URL (o &preview=DATA|DATA) e manda a tarefa para o Worker.
+
+Celery Worker: Recebe a URL já calculada, faz a requisição HTTP (via Python) para baixar o HTML da notícia e, 
+em seguida, dispara uma requisição POST para o nosso microserviço Node.js mandando enviar a mensagem.
+
+Node.js + Baileys (A Caixa Preta de Mensageria): Roda isolado no seu próprio container (mensageria). 
+Ele fica escutando requisições REST na porta 3000. Ele não sabe o que é clipping, não sabe o que é banco de dados; 
+a única função dele é receber um JID (número do grupo) e um texto, e cuspir para o WhatsApp.
+
+2. Estrutura de Pastas (A Topologia do Docker)
+Nós isolaremos os ambientes garantindo que cada peça tenha suas dependências muito bem delimitadas. 
+O formato abaixo é um padrão da indústria para microserviços em repositórios únicos (monorepos).
+
+Plaintext
+clipping-whatsapp-service/
+├── docker-compose.yml           # O orquestrador de todos os containers
+├── .env                         # Variáveis de ambiente sensíveis (senhas, portas)
+│
+├── backend/                     # Aplicação Django (Python)
+│   ├── Dockerfile               # Instruções de montagem do ambiente Python
+│   ├── requirements.txt         # Django, Celery, psycopg2, redis, httpx
+│   ├── core_project/            # Configurações raiz do Django (settings, wsgi)
+│   ├── dispatcher/              # Django App: Models de Agendamento, Logs, UI, HTMX
+│   ├── core_whatsapp/           # Django App: Interface Python para falar com a API Node.js
+│   └── templates/               # Arquivos HTML base
+│
+└── mensageria/                  # Aplicação Node.js (JavaScript)
+    ├── Dockerfile               # Instruções de montagem do ambiente Node
+    ├── package.json             # Dependências (baileys, express, pino)
+    ├── server_baileys_pro.mjs   # Seu script atual (a caixa preta)
+    └── auth_info/               # Volume persistente do Docker para salvar as sessões do Zap
+3. Roadmap de Execução (O Passo a Passo)
+Para o seu aprendizado, vamos construir a aplicação em camadas, garantindo que a fundação esteja 
+sólida antes de partir para as regras complexas de negócio.
+
+Fase 1: Infraestrutura e Containerização (Nosso próximo passo)
+
+Escrita do docker-compose.yml e dos respectivos Dockerfiles.
+
+Subir o PostgreSQL, Redis e Node.js.
+
+Criar o esqueleto base do projeto Django.
+
+Fase 2: Comunicação Backend <-> Mensageria
+
+Criação da camada em Python (App core_whatsapp) que fará requisições HTTP para a API em Node.js.
+
+Criação da interface de pareamento de QR Code na tela usando Django.
+
+Fase 3: O CRUD Base e o HTMX
+
+Modelagem do banco (PostgreSQL) para as Contas e os Grupos.
+
+Construção da interface com Bootstrap.
+
+Implementação do HTMX para que, ao selecionar uma Conta "A", a interface atualize silenciosamente o Select de Grupos com os grupos apenas da Conta "A", usando o cache de JIDs da sua API Node.js.
+
+Fase 4: Motor de Agendamento e Regras de Tempo (O Desafio Core)
+
+Construção do model que entende a diferença entre Disparo Único e Múltiplo.
+
+Implementação do Celery Beat para orquestrar os horários.
+
+Criação da lógica algorítmica em Python que manipula as Strings de URL dinâmica, extraindo os horários programados 
+para injetar a querystring &preview=DATA_INICIO|DATA_FIM perfeitamente ajustada.
+
+Fase 5: Previews HTML e Sistema de Logs
+
+Configuração do Web Scraping embutido (fazer o Python baixar e sanitizar o HTML da URL gerada para renderizar 
+o preview na tela).
+
+Criação da tabela de Logs amigáveis para acompanhamento na interface e arquivos locais para debug técnico.
+
+Fase 6: Polimento Sênior
+
+Funcionalidade de Pausar/Retomar fluxos.
+
+Tratamento de exceções (O que acontece se o banco do cliente estiver fora do ar no exato minuto do agendamento? 
+Como enfileirar uma nova tentativa de forma resiliente?).
+
+
+
+
+📄 Planejamento de Tolerância a Falhas (Fault Tolerance)
+Projeto: SMR Mensageria (Clipping)
+Objetivo: Garantir a entrega de mensagens programadas mesmo diante de instabilidades na infraestrutura (quedas de servidor, perda de internet ou WhatsApp desconectado), evitando paralelamente o envio de mensagens duplicadas ou "spam" fora de hora.
+
+Estratégia 1: Janela de Tolerância (Proteção de Servidor)
+Problema: Agendamentos baseados em "Tempo Exato" (ex: hora_atual == hora_agendada) falham se o cronjob/beat estiver inoperante naquele minuto exato.
+
+Solução Implementada: Lógica de Janela de Tempo (Time Window).
+
+Regra de Negócio: O sistema passa a validar se o horário atual está dentro de uma janela de 60 minutos após o horário agendado.
+
+Cenário A (Normal): Agendado para 08:00. Celery roda às 08:00. 08:00 <= 08:00 <= 09:00. (Envia).
+
+Cenário B (Queda Leve): Agendado para 08:00. Servidor cai e volta 08:35. 08:00 <= 08:35 <= 09:00. (Envia com atraso tolerável).
+
+Cenário C (Queda Grave): Agendado para 08:00. Servidor volta às 11:00. Janela expirou. O clipping das 08:00 já perdeu relevância. O sistema ignora e foca no próximo envio.
+
+Prevenção de Duplicidade: O campo last_sent é atualizado imediatamente no banco de dados assim que o Celery Beat decide enviar a tarefa para a fila, impedindo que o próximo tick do relógio envie a mesma notícia novamente.
+
+Estratégia 2: Fila de Retentativas (Proteção de API/WhatsApp)
+Problema: O servidor tenta disparar a mensagem, mas o serviço do Node.js está reiniciando ou o celular da empresa está sem área/bateria. O envio falha e é descartado.
+
+Solução Implementada: Padrão "Retry com Backoff" nativo do Celery.
+
+Regra de Negócio: Se a tarefa de envio (processar_disparo) encontrar uma recusa do Node.js (ex: Status 503) ou uma falha de rede (httpx.RequestError), a tarefa não morre. Ela entra em estado de suspensão no Redis e tenta de novo.
+
+Parâmetros: Máximo de 5 tentativas, com intervalo de 5 minutos entre cada uma. Isso dá ao aparelho celular uma janela de até 25 minutos para recuperar o sinal de internet antes do sistema desistir definitivamente daquela notícia.

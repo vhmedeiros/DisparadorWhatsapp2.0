@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Zap Arquiteto - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">Gestão de WhatsApp</h3>
+            </div>
+            <div class="card-body text-center">
+                <h5>Sessão: {{ session.session_id }}</h5>
+                
+                <div id="qr-area" 
+                     hx-get="/whatsapp/check-status/?session_id={{ session.session_id }}" 
+                     hx-trigger="load, every 5s" 
+                     hx-swap="innerHTML">
+                    <p>A carregar status...</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</body>
+</html>

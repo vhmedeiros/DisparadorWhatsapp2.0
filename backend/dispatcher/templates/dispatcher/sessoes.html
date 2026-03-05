@@ -1,0 +1,62 @@
+{% extends 'core_project/base.html' %}
+
+{% block title %}Contas WhatsApp | SMR{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0"><i class="bi bi-phone-vibrate text-primary"></i> Contas Conectadas</h2>
+        <p class="text-muted mb-0">Gerencie os números responsáveis pelos disparos do clipping.</p>
+    </div>
+    <button class="btn btn-primary px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalNovaSessao">
+        <i class="bi bi-plus-circle me-2"></i>Nova Conta
+    </button>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+{% endif %}
+
+<div class="row g-4" id="lista-sessoes">
+    {% for sessao in sessoes %}
+        <div class="col-md-6 col-lg-4">
+            {% include 'dispatcher/partials/sessao_card.html' with sessao=sessao %}
+        </div>
+    {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-whatsapp display-1 text-light"></i>
+            <p class="mt-3 text-muted">Nenhuma conta cadastrada ainda.<br>Clique no botão acima para adicionar.</p>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="modal fade" id="modalNovaSessao" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form action="{% url 'nova_sessao' %}" method="POST">
+                {% csrf_token %}
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title fw-bold">Vincular Novo WhatsApp</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Identificador da Conta</label>
+                        {{ form.session_id }}
+                        <div class="form-text text-muted">Apenas letras minúsculas, números e underline (_).</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar e Conectar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

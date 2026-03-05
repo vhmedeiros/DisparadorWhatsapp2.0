@@ -1,0 +1,13 @@
+{% if status == 'qr_required' and qr_code %}
+    <div class="alert alert-warning">Aponte o telemóvel para o QR Code abaixo:</div>
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data={{ qr_code|urlencode }}" class="img-fluid border shadow-sm">
+    <p class="mt-2 text-muted small">O código atualiza-se automaticamente.</p>
+{% elif status == 'open' %}
+    <div class="alert alert-success">
+        <h4>✅ WhatsApp Conectado!</h4>
+        <p>O sistema está pronto para enviar mensagens.</p>
+    </div>
+{% else %}
+    <div class="spinner-border text-primary" role="status"></div>
+    <p>A aguardar resposta do servidor (Status: {{ status }})...</p>
+{% endif %}

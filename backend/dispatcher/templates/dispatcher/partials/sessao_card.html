@@ -1,0 +1,69 @@
+<div class="card h-100 border-0 shadow-sm rounded-4" id="sessao-{{ sessao.id }}">
+    <div class="card-body p-4">
+        
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle p-2 me-3 {% if sessao.status == 'open' %}bg-success-subtle text-success{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                    <i class="bi bi-whatsapp fs-4"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0 fw-bold">{{ sessao.session_id }}</h6>
+                    <small class="text-muted">Status Atual:</small>
+                </div>
+            </div>
+            
+            {% if sessao.status == 'open' %}
+                <span class="badge bg-success rounded-pill px-3 py-2"><i class="bi bi-check-circle me-1"></i> Conectado</span>
+            {% elif sessao.status == 'qr_required' %}
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-2"><i class="bi bi-qr-code-scan me-1"></i> Ler QR</span>
+            {% elif sessao.status == 'connecting' %}
+                <span class="badge bg-primary rounded-pill px-3 py-2"><span class="spinner-border spinner-border-sm me-1"></span> Conectando...</span>
+            {% else %}
+                <span class="badge bg-danger rounded-pill px-3 py-2"><i class="bi bi-x-circle me-1"></i> Desconectado</span>
+            {% endif %}
+        </div>
+
+        {% if sessao.status == 'qr_required' and sessao.last_qr_code %}
+            <div class="text-center my-4 p-3 bg-light rounded-3 border border-warning border-opacity-50">
+                <p class="small fw-bold text-dark mb-2">Escaneie pelo WhatsApp:</p>
+                <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ sessao.last_qr_code|urlencode }}&size=200x200" class="img-fluid rounded" alt="QR Code">
+            </div>
+        {% else %}
+            <div class="small text-muted my-3 py-2">
+                <div><i class="bi bi-calendar3 me-2"></i>Registro: {{ sessao.created_at|date:"d/m/Y - H:i" }}</div>
+                <div class="mt-1"><i class="bi bi-clock-history me-2"></i>Última checagem: {{ sessao.updated_at|timesince }} atrás</div>
+            </div>
+        {% endif %}
+
+    </div>
+    
+    <div class="card-footer bg-white border-top-0 p-3 d-flex justify-content-between align-items-center">
+        <span id="loading-{{ sessao.id }}" class="htmx-indicator spinner-border spinner-border-sm text-primary"></span>
+        
+        <div class="ms-auto d-flex gap-2">
+            <button class="btn btn-sm btn-light border shadow-sm" title="Atualizar Status"
+                    hx-get="{% url 'status_sessao_parcial' sessao.id %}"
+                    hx-target="#sessao-{{ sessao.id }}"
+                    hx-swap="outerHTML"
+                    hx-indicator="#loading-{{ sessao.id }}">
+                <i class="bi bi-arrow-repeat text-dark"></i>
+            </button>
+            
+            <button class="btn btn-sm btn-outline-primary shadow-sm" title="Forçar Reconexão"
+                    hx-post="{% url 'relogar_sessao' sessao.id %}"
+                    hx-target="#sessao-{{ sessao.id }}"
+                    hx-swap="outerHTML"
+                    hx-indicator="#loading-{{ sessao.id }}">
+                <i class="bi bi-plug"></i> Relogar
+            </button>
+
+            <button class="btn btn-sm btn-outline-danger shadow-sm" title="Remover do Sistema"
+                    hx-delete="{% url 'apagar_sessao' sessao.id %}"
+                    hx-confirm="Deletar a sessão '{{ sessao.session_id }}'? Isso não pode ser desfeito."
+                    hx-target="#sessao-{{ sessao.id }}"
+                    hx-swap="delete">
+                <i class="bi bi-trash3"></i>
+            </button>
+        </div>
+    </div>
+</div>

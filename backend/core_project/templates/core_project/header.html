@@ -1,0 +1,29 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'lista_campanhas' %}">
+            <i class="bi bi-whatsapp text-success fs-4 me-2"></i>
+            Disparos
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarPrincipal" aria-controls="navbarPrincipal" aria-expanded="false" aria-label="Navegação">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarPrincipal">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'dashboard_home' %}"><i class="bi bi-speedometer2 me-1"></i> Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'lista_sessoes' %}"><i class="bi bi-phone-vibrate me-1"></i> Sessões</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{% url 'lista_campanhas' %}"><i class="bi bi-send-check me-1"></i> Disparos</a>
+                </li>
+                <li class="nav-item ms-lg-2">
+                    <a class="btn btn-success btn-sm mt-1 shadow-sm" href="{% url 'campaign_create' %}"><i class="bi bi-plus-lg me-1"></i> Novo Disparo</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
