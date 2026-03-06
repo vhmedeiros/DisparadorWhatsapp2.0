@@ -207,7 +207,7 @@ def lista_campanhas(request):
         campanhas = campanhas.filter(schedule_type=type_filter)
 
     # logica do paginator
-    paginator = Paginator(campanhas, 20)
+    paginator = Paginator(campanhas, 10)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
 

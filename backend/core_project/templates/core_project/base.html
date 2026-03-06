@@ -48,7 +48,43 @@
             event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
         });
     </script>
+
+    <!-- SCRIPT DE LIMPEZA DOS ALERTAS -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const autoDismissAlerts = () => {
+                // Procura todos os avisos verdes/vermelhos do Bootstrap na tela
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(function(alert) {
+                    // Espera 4 segundos
+                    setTimeout(function() {
+                        // Faz o efeito de sumir suavemente
+                        alert.style.transition = "opacity 0.5s ease, margin 0.5s ease, padding 0.5s ease, height 0.5s ease";
+                        alert.style.opacity = "0";
+                        alert.style.margin = "0";
+                        alert.style.padding = "0";
+                        alert.style.height = "0";
+                        alert.style.overflow = "hidden";
+                        
+                        // Remove de vez do HTML após o efeito (500ms)
+                        setTimeout(() => alert.remove(), 500);
+                    }, 4000);
+                });
+            };
+
+            // Roda quando a página carrega pela primeira vez
+            autoDismissAlerts();
+
+            // Roda novamente sempre que o HTMX trouxer conteúdo novo para a tela
+            document.body.addEventListener('htmx:afterSwap', function(event) {
+                autoDismissAlerts();
+            });
+        });
+    </script>
+    <!-- FIM DO SCRIPT DE LIMPEZA -->
     
     {% block extra_js %}{% endblock %}
+
+    
 </body>
 </html>

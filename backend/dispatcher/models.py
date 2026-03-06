@@ -24,8 +24,8 @@ class Campaign(models.Model):
     single_time = models.TimeField(blank=True, null=True, help_text="Ex: 08:00")
     
     # Para tipo MÚLTIPLO (guardaremos os horários separados por vírgula. Ex: '08:00,12:00,20:00'):
-    weekday_times = models.CharField(max_length=100, blank=True, null=True, help_text="Seg a Sex")
-    weekend_times = models.CharField(max_length=100, blank=True, null=True, help_text="Sáb e Dom")
+    weekday_times = models.TextField(blank=True, null=True, help_text="Seg a Sex")
+    weekend_times = models.TextField(blank=True, null=True, help_text="Sáb e Dom")
     
     # Controle de Fluxo
     is_active = models.BooleanField(default=True, help_text="Desmarque para pausar os disparos")
