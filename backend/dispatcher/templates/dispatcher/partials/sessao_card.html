@@ -1,4 +1,8 @@
-<div class="card h-100 border-0 shadow-sm rounded-4" id="sessao-{{ sessao.id }}">
+<div class="card h-100 border-0 shadow-sm rounded-4" id="sessao-{{ sessao.id }}"
+    hx-get="{% url 'status_sessao_parcial' sessao.id %}"
+    hx-trigger="every 5s"
+    hx-swap="outerHTML"
+    hx-indicator="#loading-{{ sessao.id }}">
     <div class="card-body p-4">
         
         <div class="d-flex align-items-center justify-content-between mb-3">

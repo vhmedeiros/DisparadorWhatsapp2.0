@@ -19,3 +19,6 @@ auth_info_*/
 
 # Variáveis de Ambiente (Senhas)
 .env
+
+# outras coisas
+./*.txt

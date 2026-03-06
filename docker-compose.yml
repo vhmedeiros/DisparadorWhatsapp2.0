@@ -1,35 +1,40 @@
-version: '3.8'
-
 services:
   db:
     image: postgres:15-alpine
+    restart: always
     environment:
       POSTGRES_DB: clipping_db
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: adminpassword
     volumes:
+      # cria um 'pen-drive' virtual para o BD não zerar ao reiniciar
       - postgres_data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
 
   redis:
     image: redis:7-alpine
+    restart: always
     ports:
       - "6379:6379"
 
   mensageria:
     build: ./mensageria
+    restart: always
     ports:
       - "3000:3000"
     volumes:
+      - sessoes_whatsapp:/app/sessoes
       - ./mensageria:/app # Mapeia a pasta local para dentro do container
-      - /app/node_modules
-      - auth_data:/app/auth_data_internal # Protege os logins do zap
+      - /app/node_modules # impede que o docker sobreescreva os pacotes do npm instalados
     command: npm start
 
   backend:
     build: ./backend
-    command: python manage.py runserver 0.0.0.0:8000
+    restart: always
+    command: gunicorn core_project.wsgi:application --bind 0.0.0.0:8000 --workers 3 --threads 2 --timeout 60
+    env_file:
+      - .env
     volumes:
       - ./backend:/app
     ports:
@@ -38,34 +43,32 @@ services:
       - db
       - redis
       - mensageria
-    environment:
-      - DATABASE_URL=postgres://admin:adminpassword@db:5432/clipping_db
-      - REDIS_URL=redis://redis:6379/0
       
   celery_worker:
     build: ./backend
+    restart: always
     command: celery -A core_project worker -l info
+    env_file:
+      - .env
     volumes:
       - ./backend:/app
     depends_on:
       - redis
       - db
-    environment:
-      - DATABASE_URL=postgres://admin:adminpassword@db:5432/clipping_db
-      - REDIS_URL=redis://redis:6379/0
 
   celery_beat:
     build: ./backend
+    restart: always
+    env_file:
+      - .env
     command: celery -A core_project beat -l info
     volumes:
       - ./backend:/app
     depends_on:
       - redis
       - db
-    environment:
-      - DATABASE_URL=postgres://admin:adminpassword@db:5432/clipping_db
-      - REDIS_URL=redis://redis:6379/0
 
 volumes:
   postgres_data:
-  auth_data:
+  # declara o volume nativo para garantir a velocidade maxima de I/O no linux
+  sessoes_whatsapp:

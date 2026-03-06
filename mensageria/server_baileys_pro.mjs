@@ -79,7 +79,7 @@ async function startSession(sessionId) {
     // Direcionamos a pasta para a raiz nativa do Linux no Docker (/tmp).
     // O WSL não espelha isso, permitindo gravações em nanossegundos.
     // =======================================================================
-    const authDir = `/tmp/auth_info_${sessionId}`;
+    const authDir = `/app/sessoes/auth_info_${sessionId}`;
 
     const { state, saveCreds } = await useMultiFileAuthState(authDir);
 
