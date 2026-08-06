@@ -74,13 +74,3 @@ docker-compose exec backend python manage.py migrate
 ├── docker-compose.yml      # Orquestração da infraestrutura
 └── mensageria/             # Código fonte do Microsserviço Node.js (Baileys)
 ```
----
-## 👨‍💻 Autor
-Desenvolvido para a MK Clipping.
-
-
-```
-Podes copiar este bloco inteiro e guardar como `README.md` na raiz da tua pasta. Depois disso, basta adicionares ao Git e fazeres o *push* para o GitHub para que o teu portefólio fique impecável. 
-
-Avisa quando estiver tudo no repositório para avançarmos para a criação do teu primeiro teste
-```
